@@ -1,0 +1,73 @@
+html,
+body {
+  overflow-x: hidden;
+}
+
+.cat-container {
+  width: 100%;
+  overflow: hidden;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+
+.cat {
+  width: 400px;
+  height: 200px;
+  margin: 30px auto 0;
+  position: relative;
+}
+
+.move {
+  animation: move-animation 6s linear infinite;
+}
+
+.walking {
+  background: url("/static/cat_tiles.png") 0 0 no-repeat;
+}
+
+.move.walking {
+  animation: move-animation 6s linear infinite, walk-animation 0.8s steps(12) infinite;
+}
+
+.sitting {
+  animation: sit-animation 2s steps(6) infinite;
+  background: url("/static/cat_tiles.png") 0 0 no-repeat;
+}
+
+.walk-then-sit {
+  animation: walk-animation 2s steps(12) 1, sit-animation 3s 2s steps(6) 1;
+  background: url("/static/cat_tiles.png") 0 0 no-repeat;
+}
+
+@keyframes walk-animation {
+  from {
+    background-position: 0 0;
+  }
+
+  to {
+    background-position: 0 -2391px;
+  }
+}
+
+@keyframes move-animation {
+  from {
+    margin-left: 100%;
+  }
+
+  to {
+    margin-left: -400px;
+  }
+}
+
+@keyframes sit-animation {
+  from {
+    background-position: -400px 0;
+  }
+
+  to {
+    background-position: -400px -1200px;
+  }
+}

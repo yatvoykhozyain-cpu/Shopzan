@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Белый Ветер - Интернет-магазин{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/cat.css' %}">
+
+<section class="hero-section">
+    <div class="container text-center">
+        <h1 class="display-4 fw-bold">Добро пожаловать в Белый Ветер</h1>
+        <p class="lead">Лучшие товары по лучшим ценам</p>
+        <a href="{% url 'shop:product_list' %}" class="btn btn-light btn-lg">
+            <i class="bi bi-bag"></i> Перейти к покупкам
+        </a>
+    </div>
+    
+    <!-- Бегущий кот -->
+    <div class="cat-container">
+        <div class="cat move walking"></div>
+    </div>
+</section>
+
+<div class="container my-5">
+    <!-- Категории -->
+    <h2 class="mb-4"><i class="bi bi-grid"></i> Категории</h2>
+    <div class="row mb-5">
+        {% for category in categories %}
+            <div class="col-md-4 col-lg-2 mb-4">
+                <a href="{% url 'shop:category_detail' category.slug %}" class="category-card">
+                    <div class="card h-100 text-center">
+                        <div class="card-body">
+                            {% if category.image %}
+                                <img src="{{ category.image.url }}" alt="{{ category.name }}" class="img-fluid mb-3" style="max-height: 80px;">
+                            {% else %}
+                                <i class="bi bi-folder2 display-4 text-primary mb-3"></i>
+                            {% endif %}
+                            <h6 class="card-title">{{ category.name }}</h6>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <p class="text-muted">Категории пока не добавлены</p>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Популярные товары -->
+    <h2 class="mb-4"><i class="bi bi-star"></i> Популярные товары</h2>
+    <div class="row">
+        {% for product in products %}
+            <div class="col-md-6 col-lg-3 mb-4">
+                <div class="card h-100">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" class="card-img-top product-image" alt="{{ product.name }}">
+                    {% else %}
+                        <div class="card-img-top product-image bg-light d-flex align-items-center justify-content-center">
+                            <i class="bi bi-image text-secondary display-1"></i>
+                        </div>
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">{{ product.name }}</h5>
+                        <p class="text-muted small">{{ product.category.name }}</p>
+                        <p class="card-text text-primary fw-bold fs-5">{{ product.price }} ₸</p>
+                    </div>
+                    <div class="card-footer bg-white border-0">
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'shop:product_detail' product.slug %}" class="btn btn-outline-primary">
+                                <i class="bi bi-eye"></i> Подробнее
+                            </a>
+                            {% if product.stock > 0 %}
+                                {% if user.is_authenticated %}
+                                    <form action="{% url 'shop:cart_add' product.id %}" method="post" class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="quantity" value="1">
+                                        <button type="submit" class="btn btn-success w-100">
+                                            <i class="bi bi-cart-plus"></i> В корзину
+                                        </button>
+                                    </form>
+                                    <a href="{% url 'shop:buy_now' product.id %}" class="btn btn-warning w-100">
+                                        <i class="bi bi-lightning"></i> Купить сейчас
+                                    </a>
+                                {% else %}
+                                    <a href="{% url 'shop:login' %}" class="btn btn-success">
+                                        <i class="bi bi-cart-plus"></i> В корзину
+                                    </a>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <p class="text-muted">Товары пока не добавлены</p>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="text-center mt-4">
+        <a href="{% url 'shop:product_list' %}" class="btn btn-outline-primary btn-lg">
+            Смотреть все товары <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}Каталог товаров - Белый Ветер{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h1 class="mb-4">
+        <i class="bi bi-bag"></i> 
+        {% if query %}Поиск: "{{ query }}"{% else %}Все товары{% endif %}
+    </h1>
+    
+    <!-- Фильтры сортировки -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="fw-bold me-2"><i class="bi bi-funnel"></i> Сортировка:</span>
+                <a href="?sort=popular{% if query %}&q={{ query }}{% endif %}" class="btn btn-sm {% if current_sort == 'popular' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                    <i class="bi bi-fire"></i> По популярности
+                </a>
+                <a href="?sort=new{% if query %}&q={{ query }}{% endif %}" class="btn btn-sm {% if current_sort == 'new' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                    <i class="bi bi-stars"></i> Новинки
+                </a>
+                <a href="?sort=updated{% if query %}&q={{ query }}{% endif %}" class="btn btn-sm {% if current_sort == 'updated' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                    <i class="bi bi-arrow-repeat"></i> Актуальные
+                </a>
+                <a href="?sort=price_asc{% if query %}&q={{ query }}{% endif %}" class="btn btn-sm {% if current_sort == 'price_asc' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                    <i class="bi bi-sort-numeric-up"></i> Цена ↑
+                </a>
+                <a href="?sort=price_desc{% if query %}&q={{ query }}{% endif %}" class="btn btn-sm {% if current_sort == 'price_desc' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                    <i class="bi bi-sort-numeric-down"></i> Цена ↓
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        {% for product in products %}
+            <div class="col-md-6 col-lg-3 mb-4">
+                <div class="card h-100">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" class="card-img-top product-image" alt="{{ product.name }}">
+                    {% else %}
+                        <div class="card-img-top product-image bg-light d-flex align-items-center justify-content-center">
+                            <i class="bi bi-image text-secondary display-1"></i>
+                        </div>
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">{{ product.name }}</h5>
+                        <p class="text-muted small">{{ product.category.name }}</p>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="text-primary fw-bold fs-5">{{ product.price }} ₸</span>
+                            <small class="text-muted"><i class="bi bi-eye"></i> {{ product.views }}</small>
+                        </div>
+                        {% if product.get_reviews_count > 0 %}
+                            <div class="mb-2">
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= product.get_average_rating %}
+                                        <i class="bi bi-star-fill text-warning"></i>
+                                    {% else %}
+                                        <i class="bi bi-star text-warning"></i>
+                                    {% endif %}
+                                {% endfor %}
+                                <small class="text-muted">({{ product.get_reviews_count }})</small>
+                            </div>
+                        {% endif %}
+                        {% if product.stock > 0 %}
+                            <span class="badge bg-success">В наличии</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Нет в наличии</span>
+                        {% endif %}
+                    </div>
+                    <div class="card-footer bg-white border-0">
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'shop:product_detail' product.slug %}" class="btn btn-outline-primary">
+                                <i class="bi bi-eye"></i> Подробнее
+                            </a>
+                            {% if product.stock > 0 %}
+                                {% if user.is_authenticated %}
+                                    <form action="{% url 'shop:cart_add' product.id %}" method="post" class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="quantity" value="1">
+                                        <button type="submit" class="btn btn-success w-100">
+                                            <i class="bi bi-cart-plus"></i> В корзину
+                                        </button>
+                                    </form>
+                                    <a href="{% url 'shop:buy_now' product.id %}" class="btn btn-warning w-100">
+                                        <i class="bi bi-lightning"></i> Купить сейчас
+                                    </a>
+                                {% else %}
+                                    <a href="{% url 'shop:login' %}" class="btn btn-success">
+                                        <i class="bi bi-cart-plus"></i> В корзину
+                                    </a>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> 
+                    {% if query %}По запросу "{{ query }}" ничего не найдено{% else %}Товары пока не добавлены{% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

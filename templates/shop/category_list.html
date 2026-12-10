@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Категории - Белый Ветер{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h1 class="mb-4"><i class="bi bi-grid"></i> Все категории</h1>
+    
+    <div class="row">
+        {% for category in categories %}
+            <div class="col-md-4 col-lg-3 mb-4">
+                <a href="{% url 'shop:category_detail' category.slug %}" class="category-card">
+                    <div class="card h-100 text-center">
+                        <div class="card-body">
+                            {% if category.image %}
+                                <img src="{{ category.image.url }}" alt="{{ category.name }}" class="img-fluid mb-3" style="max-height: 100px;">
+                            {% else %}
+                                <i class="bi bi-folder2 display-3 text-primary mb-3"></i>
+                            {% endif %}
+                            <h5 class="card-title">{{ category.name }}</h5>
+                            <p class="text-muted small">{{ category.products.count }} товаров</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> Категории пока не добавлены
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

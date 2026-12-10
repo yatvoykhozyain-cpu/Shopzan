@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block title %}Редактировать отзыв - {{ review.product.name }} - Белый Ветер{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'shop:home' %}">Главная</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'shop:product_detail' review.product.slug %}">{{ review.product.name }}</a></li>
+            <li class="breadcrumb-item active">Редактировать отзыв</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-warning">
+                    <h4 class="mb-0"><i class="bi bi-pencil-square"></i> Редактировать отзыв</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Оценка *</label>
+                            {{ form.rating }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Заголовок отзыва *</label>
+                            {{ form.title }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Текст отзыва *</label>
+                            {{ form.text }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Достоинства</label>
+                            {{ form.advantages }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Недостатки</label>
+                            {{ form.disadvantages }}
+                        </div>
+                        
+                        {% if review.media.exists %}
+                        <div class="mb-3">
+                            <label class="form-label">Прикреплённые файлы</label>
+                            <div class="row g-2">
+                                {% for media in review.media.all %}
+                                <div class="col-auto position-relative">
+                                    {% if media.is_image %}
+                                        <img src="{{ media.file.url }}" alt="Фото" style="height: 100px; width: auto;" class="rounded">
+                                    {% else %}
+                                        <video style="height: 100px; width: auto;" class="rounded">
+                                            <source src="{{ media.file.url }}">
+                                        </video>
+                                    {% endif %}
+                                    <a href="{% url 'shop:delete_review_media' media.id %}" 
+                                       class="position-absolute top-0 end-0 btn btn-danger btn-sm rounded-circle"
+                                       title="Удалить"
+                                       onclick="return confirm('Удалить этот файл?');">
+                                        <i class="bi bi-x"></i>
+                                    </a>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Добавить новые фото/видео</label>
+                            <input type="file" name="media" class="form-control" multiple accept="image/*,video/*">
+                            <small class="text-muted">Можно выбрать несколько файлов</small>
+                        </div>
+                        
+                        <hr>
+                        
+                        <button type="submit" class="btn btn-warning btn-lg">
+                            <i class="bi bi-check-lg"></i> Сохранить изменения
+                        </button>
+                        <a href="{% url 'shop:product_detail' review.product.slug %}" class="btn btn-outline-secondary btn-lg">
+                            Отмена
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0">Товар</h5>
+                </div>
+                {% if review.product.image %}
+                    <img src="{{ review.product.image.url }}" class="card-img-top" alt="{{ review.product.name }}">
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ review.product.name }}</h5>
+                    <p class="text-muted">{{ review.product.category.name }}</p>
+                    <p class="text-primary fw-bold">{{ review.product.price }} ₸</p>
+                </div>
+            </div>
+            
+            <div class="card shadow-sm mt-3 border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0"><i class="bi bi-trash"></i> Удалить отзыв</h5>
+                </div>
+                <div class="card-body">
+                    <p>Это действие нельзя отменить.</p>
+                    <a href="{% url 'shop:delete_review' review.id %}" 
+                       class="btn btn-outline-danger"
+                       onclick="return confirm('Вы уверены, что хотите удалить отзыв?');">
+                        Удалить отзыв
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

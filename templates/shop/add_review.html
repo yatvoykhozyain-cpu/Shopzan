@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}Написать отзыв - {{ product.name }} - Белый Ветер{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'shop:home' %}">Главная</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'shop:product_detail' product.slug %}">{{ product.name }}</a></li>
+            <li class="breadcrumb-item active">Написать отзыв</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="bi bi-pencil"></i> Написать отзыв</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Оценка *</label>
+                            {{ form.rating }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Заголовок отзыва *</label>
+                            {{ form.title }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Текст отзыва *</label>
+                            {{ form.text }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Достоинства</label>
+                            {{ form.advantages }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Недостатки</label>
+                            {{ form.disadvantages }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Прикрепить фото/видео</label>
+                            <input type="file" name="media" class="form-control" multiple accept="image/*,video/*">
+                            <small class="text-muted">Можно выбрать несколько файлов</small>
+                        </div>
+                        
+                        <hr>
+                        
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-send"></i> Опубликовать отзыв
+                        </button>
+                        <a href="{% url 'shop:product_detail' product.slug %}" class="btn btn-outline-secondary btn-lg">
+                            Отмена
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0">Товар</h5>
+                </div>
+                {% if product.image %}
+                    <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}">
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ product.name }}</h5>
+                    <p class="text-muted">{{ product.category.name }}</p>
+                    <p class="text-primary fw-bold">{{ product.price }} ₸</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

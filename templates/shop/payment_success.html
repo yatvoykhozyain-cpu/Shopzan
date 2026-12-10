@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Оплата прошла успешно - Белый Ветер{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 text-center">
+            <div class="card shadow">
+                <div class="card-body p-5">
+                    <div class="mb-4">
+                        <i class="bi bi-check-circle-fill text-success display-1"></i>
+                    </div>
+                    <h1 class="mb-3">Оплата прошла успешно!</h1>
+                    <p class="lead text-muted">
+                        Заказ #{{ order.id }} оплачен и передан в обработку
+                    </p>
+                    
+                    <div class="bg-light rounded p-4 my-4">
+                        <h5>Детали заказа:</h5>
+                        <p class="mb-1"><strong>Номер заказа:</strong> #{{ order.id }}</p>
+                        <p class="mb-1"><strong>Сумма:</strong> {{ order.get_total_price }} ₸</p>
+                        <p class="mb-1"><strong>Дата оплаты:</strong> {{ order.paid_at|date:"d.m.Y H:i" }}</p>
+                    </div>
+
+                    <p class="text-muted">
+                        Мы отправим уведомление на {{ order.email }} когда заказ будет отправлен.
+                    </p>
+
+                    <div class="d-flex justify-content-center gap-3 mt-4">
+                        <a href="{% url 'shop:order_detail' order.id %}" class="btn btn-primary">
+                            <i class="bi bi-box"></i> Детали заказа
+                        </a>
+                        <a href="{% url 'shop:product_list' %}" class="btn btn-outline-primary">
+                            <i class="bi bi-bag"></i> Продолжить покупки
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

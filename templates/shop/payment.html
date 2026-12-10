@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Оплата заказа #{{ order.id }} - Белый Ветер{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-credit-card"></i> Оплата заказа #{{ order.id }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> Это демонстрационная страница оплаты. Данные карты не сохраняются.
+                    </div>
+
+                    <div class="mb-4 p-3 bg-light rounded">
+                        <div class="d-flex justify-content-between">
+                            <span>К оплате:</span>
+                            <strong class="fs-4 text-primary">{{ order.get_total_price }} ₸</strong>
+                        </div>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">{{ form.card_number.label }}</label>
+                            {{ form.card_number }}
+                            <div class="form-text">Введите 16 цифр номера карты</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">{{ form.card_holder.label }}</label>
+                            {{ form.card_holder }}
+                            <div class="form-text">Латинскими буквами, как на карте</div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-6 mb-3">
+                                <label class="form-label">{{ form.expiry_date.label }}</label>
+                                {{ form.expiry_date }}
+                            </div>
+                            <div class="col-6 mb-3">
+                                <label class="form-label">{{ form.cvv.label }}</label>
+                                {{ form.cvv }}
+                            </div>
+                        </div>
+
+                        {% if form.errors %}
+                            <div class="alert alert-danger">
+                                {% for field in form %}
+                                    {% for error in field.errors %}
+                                        <p class="mb-0">{{ error }}</p>
+                                    {% endfor %}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="bi bi-lock"></i> Оплатить {{ order.get_total_price }} ₸
+                            </button>
+                            <a href="{% url 'shop:order_detail' order.id %}" class="btn btn-outline-secondary">
+                                Отмена
+                            </a>
+                        </div>
+                    </form>
+
+                    <div class="mt-4 text-center">
+                        <small class="text-muted">
+                            <i class="bi bi-shield-check"></i> Безопасное соединение
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-3 text-center">
+                <p class="text-muted small">
+                    Для тестирования используйте любые данные:<br>
+                    Номер карты: 1234567890123456<br>
+                    Срок: 12/25, CVV: 123
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
